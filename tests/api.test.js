@@ -178,6 +178,25 @@ test('si estraggono solo i non visti del genere', async (t) => {
     assert.equal(history[0].movie.title, 'Alien');
 });
 
+test('estrazione forzata di un film', async (t) => {
+    const { addUser, addMovie, watch, genre } = fixtures(t, server);
+    const owner = await addUser();
+    await addMovie('Alien', { genre, owner });
+    const heat = await addMovie('Heat', { genre, owner });
+
+    // Esce sempre il film chiesto, e finisce nello storico.
+    for (let i = 0; i < 5; i++) {
+        const pick = (await call(server, 'POST', '/api/draw', { movie_id: heat.movie_id })).body;
+        assert.equal(pick.movie.movie_id, heat.movie_id);
+    }
+    const history = (await call(server, 'GET', '/api/picks')).body;
+    assert.equal(history[0].movie.movie_id, heat.movie_id);
+
+    // Un film gia' visto non si estrae.
+    await watch(heat);
+    assert.equal((await call(server, 'POST', '/api/draw', { movie_id: heat.movie_id })).status, 409);
+});
+
 test('le probabilita\' pesano le scelte passate', async (t) => {
     const { addUser, addMovie, watch, genre } = fixtures(t, server);
     const lucky = await addUser('fortunato');   // 3 film gia' visti: peso 1/4

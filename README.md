@@ -54,7 +54,7 @@ tests/*.test.js
 | PUT | `/api/movies/{id}` | modifica note e utente `{notes, user_id}`; il resto viene da IMDb |
 | PUT | `/api/movies/{id}/watched` | `{watched: bool}` |
 | DELETE | `/api/movies/{id}` | elimina |
-| POST | `/api/draw` | estrazione equa fra i non visti `{genre, user_id}` (filtri facoltativi); 409 se non c'è niente |
+| POST | `/api/draw` | estrazione equa fra i non visti `{genre, user_id}` (filtri facoltativi); con `movie_id` è l'estrazione forzata di quel film; 409 se non c'è niente |
 | GET | `/api/draw/odds?genre=&user_id=` | probabilità attuale di ogni utente all'estrazione, con gli stessi filtri |
 | GET | `/api/picks` | ultime estrazioni (`?limit=20`) |
 

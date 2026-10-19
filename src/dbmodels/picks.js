@@ -8,7 +8,7 @@ const SELECT_PICKS = `
     ${MOVIE_JOINS}
 `;
 
-// Estrazione equa, casuale pesata. Parametri: $1 genere, $2 utente.
+// Estrazione equa, casuale pesata. Parametri: $1 genere, $2 utente, $3 film.
 //
 // I candidati con il loro peso vengono dalla view draw_candidates (vedi la
 // migration drawCandidates in movie-match-db): film ancora da vedere, weight =
@@ -16,13 +16,15 @@ const SELECT_PICKS = `
 // facoltativi e combinabili, che una view non puo' ricevere: un genere fra
 // quelli del film (di solito da uno a tre) e l'utente che l'ha proposto. Con
 // l'utente scelto resta un gruppo solo, e l'estrazione e' semplicemente a caso
-// fra i suoi film.
+// fra i suoi film. Il film scelto e' l'estrazione forzata (il "visto" della
+// lista): resta un solo candidato, se e' ancora da vedere.
 const CANDIDATES_CTE = `
     candidates AS (
         SELECT movie_id, user_id, user_watched, weight FROM draw_candidates
         WHERE ($1::varchar IS NULL
                OR lower($1::varchar) IN (SELECT lower(g) FROM unnest(genres) AS g))
           AND ($2::integer IS NULL OR user_id = $2::integer)
+          AND ($3::integer IS NULL OR movie_id = $3::integer)
     )
 `;
 
@@ -37,7 +39,7 @@ function toPick(row) {
 // dell'estrazione, cosi' quello che mostra la UI e' esattamente quello che
 // succede. Un gruppo per ogni utente che ha almeno un candidato (i film senza
 // utente fanno un gruppo a se'); il numero di candidati non conta nel peso.
-async function odds(genre, userId) {
+async function odds(genre, userId, movieId) {
     return await fetchAll(`
         WITH ${CANDIDATES_CTE}
         SELECT c.user_id, u."name" AS user_name,
@@ -48,7 +50,7 @@ async function odds(genre, userId) {
         LEFT JOIN users u ON u.user_id = c.user_id
         GROUP BY c.user_id, u."name", c.user_watched, c.weight
         ORDER BY probability DESC, lower(u."name")`,
-        [genre, userId]);
+        [genre, userId, movieId]);
 }
 
 // Prima si sceglie l'utente secondo il peso, poi un suo film a caso; il tutto
@@ -58,7 +60,7 @@ async function odds(genre, userId) {
 // minimo esce con probabilita' proporzionale al peso (Efraimidis-Spirakis).
 // 1 - random() perche' random() puo' valere 0, e ln(0) non esiste.
 // MATERIALIZED: chosen_user va calcolata una volta sola.
-async function draw(genre, userId) {
+async function draw(genre, userId, movieId) {
     const row = await fetchOne(`
         WITH ${CANDIDATES_CTE},
         chosen_user AS MATERIALIZED (
@@ -76,7 +78,7 @@ async function draw(genre, userId) {
         INSERT INTO picks (movie_id)
         SELECT movie_id FROM chosen
         RETURNING pick_id`,
-        [genre, userId]);
+        [genre, userId, movieId]);
     if (!row) {
         return null;
     }

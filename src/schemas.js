@@ -95,11 +95,13 @@ const userBody = {
 
 // Filtri facoltativi: solo i film di questo genere, solo quelli proposti da
 // questo utente. Uguali per l'estrazione e per le probabilita'.
+// movie_id e' l'estrazione forzata: resta in gioco solo quel film.
 const drawFilters = {
     type: 'object',
     properties: {
         genre: nullableString(40),
         user_id: nullableId,
+        movie_id: nullableId,
     },
 };
 
