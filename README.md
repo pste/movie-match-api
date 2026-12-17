@@ -44,7 +44,7 @@ tests/*.test.js
 |---|---|---|
 | GET | `/api/health` | probe k8s, non tocca il DB |
 | GET | `/api/imdb/search?q=` | cerca film su IMDb: `{imdb_id, title, year, poster_url, director, genres}` |
-| GET | `/api/imdb/{imdb_id}/platforms` | dove il film è in abbonamento adesso, fra Netflix, Disney+, Prime Video e Crunchyroll: `[{name, logo_url, link}]`; 502 se IMDb non risponde |
+| GET | `/api/imdb/{imdb_id}/platforms` | dove il film è in abbonamento adesso, fra Netflix, Disney+, Prime Video, Crunchyroll e HBO Max: `[{name, logo_url, link}]`; 502 se IMDb non risponde |
 | GET | `/api/users` | utenti, con film candidati e visti |
 | POST | `/api/users` | aggiunge `{name}`; 409 se il nome esiste già (senza distinzione di maiuscole) |
 | PUT | `/api/users/{id}` | rinomina `{name}` |

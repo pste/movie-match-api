@@ -58,6 +58,7 @@ const PLATFORMS = {
     'amzn1.imdb.w2w.provider.disneyplus': 'Disney+',
     'amzn1.imdb.w2w.provider.prime_video.PRIME': 'Prime Video',
     'amzn1.imdb.w2w.provider.prime_video.crunchyroll': 'Crunchyroll',
+    'amzn1.imdb.w2w.provider.hbo_max': 'HBO Max',
 };
 
 // STREAMING e' la categoria "in abbonamento"; l'altra e' RENT/BUY, a pagamento.
