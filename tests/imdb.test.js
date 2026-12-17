@@ -88,13 +88,18 @@ test('parsing delle piattaforme', () => {
         // a pagamento: non conta
         { categoryName: { value: 'RENT/BUY' }, watchOptions: [option('prime_video', 'https://www.primevideo.com/1')] },
     ] } } } };
-    assert.deepEqual(imdb.parseWatchOptions(payload), [
+    const source = (id, name) => ({ provider_id: `amzn1.imdb.w2w.provider.${id}`, name });
+    const netflix = source('netflix', 'Netflix');
+    const others = [source('disneyplus', 'Disney+'), source('prime_video.PRIME', 'Prime Video')];
+    assert.deepEqual(imdb.parseWatchOptions(payload, [netflix, ...others]), [
         { name: 'Disney+', logo_url: null, link: 'https://www.disneyplus.com/play/1' },
         { name: 'Netflix', logo_url: 'https://m.media-amazon.com/images/M/s._V1_QL75_UX256_.jpg', link: 'https://www.netflix.com/watch/1' },
         { name: 'Prime Video', logo_url: 'https://m.media-amazon.com/images/M/i._V1_QL75_UX256_.jpg', link: 'https://www.primevideo.com/2' },
     ]);
+    // una fonte non passata (spenta) non compare
+    assert.deepEqual(imdb.parseWatchOptions(payload, others).map((item) => item.name), ['Disney+', 'Prime Video']);
     // film senza piattaforme
-    assert.deepEqual(imdb.parseWatchOptions({ data: { title: { watchOptionsByCategory: null } } }), []);
+    assert.deepEqual(imdb.parseWatchOptions({ data: { title: { watchOptionsByCategory: null } } }, [netflix]), []);
 });
 
 test('piattaforme: IMDb giu\' e\' 502, id non valido 422', async (t) => {

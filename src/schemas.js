@@ -112,6 +112,25 @@ const picksQuery = {
     },
 };
 
+// ---------- fonti ----------
+
+const sourceParams = {
+    type: 'object',
+    required: ['provider_id'],
+    properties: {
+        provider_id: { type: 'string', minLength: 1, maxLength: 100 },
+    },
+};
+
+const sourceBody = {
+    type: 'object',
+    required: ['enabled'],
+    properties: {
+        enabled: { type: 'boolean' },
+    },
+};
+
 module.exports = {
     idParams, imdbSearchQuery, imdbIdParams, movieCreate, movieUpdate, watchedBody, userBody, drawFilters, picksQuery,
+    sourceParams, sourceBody,
 };

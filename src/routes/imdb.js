@@ -1,4 +1,5 @@
 const imdb = require('../imdb');
+const sources = require('../dbmodels/sources');
 const schemas = require('../schemas');
 const { httpError } = require('../utils');
 
@@ -23,10 +24,13 @@ async function routes(fastify) {
         return await callImdb(req, reply, 'ricerca', () => imdb.search(req.query.q));
     });
 
-    // Su quali piattaforme (fra quelle di PLATFORMS in imdb.js) il film e' in
+    // Su quali piattaforme (fra le fonti accese, tabella sources) il film e' in
     // abbonamento adesso, in Italia: [{name, logo_url, link}].
     fastify.get('/imdb/:imdb_id/platforms', { schema: { params: schemas.imdbIdParams } }, async (req, reply) => {
-        return await callImdb(req, reply, 'lettura piattaforme', () => imdb.getWatchOptions(req.params.imdb_id));
+        const enabled = await sources.listEnabled();
+        return await callImdb(req, reply, 'lettura piattaforme', () => {
+            return imdb.getWatchOptions(req.params.imdb_id, enabled);
+        });
     });
 }
 

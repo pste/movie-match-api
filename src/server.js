@@ -54,6 +54,7 @@ function buildServer() {
         api.register(require('./routes/users'));
         api.register(require('./routes/movies'));
         api.register(require('./routes/picks'));
+        api.register(require('./routes/sources'));
     }, { prefix: '/api' });
 
     // Chiudendo il server si chiude anche il pool del database.

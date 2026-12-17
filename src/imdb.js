@@ -48,19 +48,6 @@ query ($id: ID!) {
 }
 `;
 
-// Le piattaforme da mostrare sul film estratto, per id del provider IMDb: per
-// aggiungerne una basta il suo id (es. amzn1.imdb.w2w.provider.now_tv).
-// Prime Video "incluso con Prime" ha il suffisso .PRIME: senza e' il noleggio.
-// Crunchyroll IMDb lo conosce solo come canale di Prime Video: il link porta
-// alla pagina Prime Video del film.
-const PLATFORMS = {
-    'amzn1.imdb.w2w.provider.netflix': 'Netflix',
-    'amzn1.imdb.w2w.provider.disneyplus': 'Disney+',
-    'amzn1.imdb.w2w.provider.prime_video.PRIME': 'Prime Video',
-    'amzn1.imdb.w2w.provider.prime_video.crunchyroll': 'Crunchyroll',
-    'amzn1.imdb.w2w.provider.hbo_max': 'HBO Max',
-};
-
 // STREAMING e' la categoria "in abbonamento"; l'altra e' RENT/BUY, a pagamento.
 // La location e' Milano, anche se IMDb usa l'IP (vedi sopra).
 const WATCH_QUERY = `
@@ -118,22 +105,22 @@ function parseSearch(payload) {
         .map((edge) => parseTitle(edge.node.entity));
 }
 
-// Le piattaforme in abbonamento fra quelle di PLATFORMS, una volta sola
-// ciascuna, nell'ordine dato da IMDb.
-function parseWatchOptions(payload) {
+// Le piattaforme in abbonamento fra le fonti passate ([{provider_id, name}],
+// vedi dbmodels/sources.js), una volta sola ciascuna, nell'ordine dato da IMDb.
+function parseWatchOptions(payload, sources) {
     const categories = payload.data?.title?.watchOptionsByCategory?.categorizedWatchOptionsList || [];
     const streaming = categories.find((category) => category.categoryName?.value === 'STREAMING');
     const platforms = [];
     for (const option of streaming?.watchOptions || []) {
-        const name = PLATFORMS[option.provider?.id];
-        if (!name || platforms.some((platform) => platform.name === name)) {
+        const source = sources.find((item) => item.provider_id === option.provider?.id);
+        if (!source || platforms.some((platform) => platform.name === source.name)) {
             continue;
         }
         // Lo slate e' il logo orizzontale (16:9), che la UI mostra largo quanto
         // la locandina; l'icona quadrata solo se manca.
         const logos = option.provider.logos;
         const logoUrl = resizePoster(logos?.slate?.url ?? logos?.icon?.url, LOGO_WIDTH);
-        platforms.push({ name, logo_url: logoUrl, link: option.link ?? null });
+        platforms.push({ name: source.name, logo_url: logoUrl, link: option.link ?? null });
     }
     return platforms;
 }
@@ -173,8 +160,8 @@ async function getTitle(imdbId) {
 }
 
 // Dove si puo' vedere un film adesso: non si salva, cambia di continuo.
-async function getWatchOptions(imdbId) {
-    return parseWatchOptions(await queryImdb(WATCH_QUERY, { id: imdbId }));
+async function getWatchOptions(imdbId, sources) {
+    return parseWatchOptions(await queryImdb(WATCH_QUERY, { id: imdbId }), sources);
 }
 
 module.exports = { ImdbError, resizePoster, parseSearch, parseWatchOptions, search, getTitle, getWatchOptions };
